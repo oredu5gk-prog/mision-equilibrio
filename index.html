@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión Equilibrio | Taller Interactivo de Habilidades Socioemocionales</title>
+  <style>
+    :root {
+      --verde-uaem: #1b4d3e;
+      --verde-claro: #2e7d62;
+      --verde-tenue: #e8f3ee;
+      --oro-uaem: #9c844c;
+      --oro-suave: #f5f0e6;
+      --fondo: #f4f6f8;
+      --blanco: #ffffff;
+      --texto: #1e293b;
+      --texto-sec: #475569;
+      --borde: #cbd5e1;
+      --exito: #15803d;
+      --exito-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --aviso: #92400e;
+      --aviso-bg: #fef3c7;
+      --sombra: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--fondo); color: var(--texto); line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header Institucional */
+    header {
+      background: linear-gradient(135deg, var(--verde-uaem), #12352a);
+      color: var(--blanco);
+      padding: 1rem 1.5rem;
+      border-bottom: 4px solid var(--oro-uaem);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.82rem; color: #e2e8f0; }
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: rgba(255,255,255,0.12);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .hud .sep { opacity: 0.5; }
+    #hudPoints { color: #fde68a; }
+
+    /* Barra de Progreso */
+    .progress-wrap { background: #e2e8f0; height: 8px; width: 100%; position: sticky; top: 0; }
+    .progress-bar { background: linear-gradient(90deg, var(--oro-uaem), #c9a95e); height: 100%; width: 0%; transition: width 0.5s ease; }
+
+    /* Contenedor Principal */
+    main {
+      max-width: 880px;
+      width: 94%;
+      margin: 1.8rem auto;
+      background: var(--blanco);
+      border-radius: 18px;
+      box-shadow: var(--sombra);
+      padding: 2rem;
+      border: 1px solid #e2e8f0;
+      flex: 1;
+    }
+    @media (max-width: 600px) { main { padding: 1.2rem; } }
+
+    .fade-in { animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes shake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .shake { animation: shake 0.3s ease; }
+
+    /* Mapa de estaciones */
+    .station-map {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.6rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .node { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 72px; flex-shrink: 0; }
+    .node .dot {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #f1f5f9; border: 2px solid var(--borde);
+      font-size: 1.15rem; transition: all 0.3s;
+    }
+    .node.done .dot { background: var(--verde-uaem); border-color: var(--verde-uaem); color: #fff; font-weight: 700; }
+    .node.current .dot { background: var(--oro-suave); border-color: var(--oro-uaem); box-shadow: 0 0 0 4px rgba(156,132,76,0.2); transform: scale(1.08); }
+    .node-label { font-size: 0.7rem; text-align: center; color: var(--texto-sec); line-height: 1.2; }
+    .node.current .node-label { color: var(--verde-uaem); font-weight: 700; }
+    .link { flex: 1; height: 2px; background: var(--borde); margin-top: 21px; }
+    .link.done { background: var(--verde-uaem); }
+    @media (max-width: 600px) { .node-label { display: none; } .node { width: 36px; } .node .dot { width: 34px; height: 34px; font-size: 0.95rem; } .link { margin-top: 17px; } }
+
+    .badge-station {
+      display: inline-block;
+      background: var(--oro-suave);
+      color: var(--verde-uaem);
+      border: 1px solid var(--oro-uaem);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    h2 { color: var(--verde-uaem); font-size: 1.5rem; margin-bottom: 0.75rem; line-height: 1.3; }
+    .theory-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--verde-claro);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 1.5rem;
+      font-size: 0.96rem;
+      color: var(--texto);
+    }
+    .theory-box strong { color: var(--verde-uaem); }
+    details.theory-box summary { cursor: pointer; font-weight: 700; color: var(--verde-uaem); list-style: none; }
+    details.theory-box summary::-webkit-details-marker { display: none; }
+    details.theory-box summary::after { content: ' ▾'; font-size: 0.8rem; }
+    details.theory-box:not([open]) summary::after { content: ' ▸ (clic para repasar)'; font-weight: 500; color: var(--texto-sec); }
+    .theory-body { margin-top: 0.6rem; }
+
+    /* Tarjeta de reto */
+    .challenge-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1.3rem;
+      background: linear-gradient(180deg, #ffffff, #fcfdfc);
+    }
+    .chal-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.9rem; font-size: 0.82rem; }
+    .chal-dots { display: flex; gap: 5px; margin-right: 0.3rem; }
+    .cdot { width: 26px; height: 6px; border-radius: 999px; background: #e2e8f0; }
+    .cdot.done { background: var(--verde-claro); }
+    .cdot.current { background: var(--oro-uaem); }
+    .type-pill { padding: 0.2rem 0.65rem; border-radius: 999px; font-weight: 700; background: var(--verde-tenue); color: var(--verde-uaem); }
+    .chal-count { color: var(--texto-sec); font-weight: 600; }
+    .attempts { margin-left: auto; color: var(--texto-sec); }
+    .done-tag { background: var(--exito-bg); color: var(--exito); padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: 700; }
+
+    .challenge-title { font-weight: 700; font-size: 1.12rem; margin-bottom: 0.5rem; color: var(--texto); }
+    .instr { color: var(--texto-sec); margin-bottom: 1rem; font-size: 0.95rem; }
+
+    .warn-note {
+      background: var(--aviso-bg); color: var(--aviso); border: 1px solid #fcd34d;
+      padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.88rem; margin-bottom: 1rem;
+    }
+
+    /* Formularios */
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
+    @media (min-width: 600px) { .form-grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; color: var(--texto); }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--borde);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--verde-claro); box-shadow: 0 0 0 3px rgba(46,125,98,0.15); }
+    input.invalid, textarea.invalid { border-color: var(--error); background: #fff8f8; }
+    .field-help { font-size: 0.78rem; color: var(--texto-sec); margin-top: 0.25rem; }
+    .field-err { font-size: 0.8rem; color: var(--error); margin-top: 0.25rem; min-height: 1em; }
+
+    /* Opciones (selección) */
+    .options-list { display: flex; flex-direction: column; gap: 0.6rem; }
+    .option-card {
+      border: 2px solid var(--borde);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--blanco);
+      text-align: left;
+      font-size: 0.95rem;
+      color: var(--texto);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      width: 100%;
+    }
+    .option-card:hover:not(:disabled) { border-color: var(--verde-claro); background: #f8fafc; }
+    .option-card.selected { border-color: var(--verde-uaem); background: var(--oro-suave); font-weight: 600; }
+    .option-card:disabled { cursor: default; opacity: 0.85; }
+    .option-card .mark {
+      width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;
+      border: 2px solid var(--borde); background: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #fff;
+    }
+    .option-card.single .mark { border-radius: 50%; }
+    .option-card.multi .mark { border-radius: 5px; }
+    .option-card.selected .mark { background: var(--verde-uaem); border-color: var(--verde-uaem); }
+    .option-card.selected .mark::after { content: '✓'; }
+
+    .q-card { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; transition: border-color 0.2s, background 0.2s; }
+    .q-card.ok { border-color: #86efac; background: #f7fef9; }
+    .q-card.bad { border-color: #fca5a5; background: #fffafa; }
+    .q-text { font-weight: 600; margin-bottom: 0.4rem; display: flex; gap: 0.6rem; }
+    .q-num { background: var(--verde-uaem); color: #fff; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0; }
+    .q-tag { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 6px; margin: 0 0 0.7rem 2.1rem; background: #ede9fe; color: #5b21b6; }
+    .q-tag.single { background: #e0f2fe; color: #075985; }
+    .q-explain { display: none; margin-top: 0.7rem; font-size: 0.88rem; color: var(--exito); }
+    .q-explain.show { display: block; }
+
+    /* Ordenamiento / Secuencias */
+    .sort-pool, .sort-target {
+      min-height: 60px;
+      border: 2px dashed var(--borde);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      background: #f8fafc;
+    }
+    .sort-target { border-style: solid; border-color: var(--oro-uaem); background: #fffdf9; }
+    .chip-step {
+      background: var(--blanco);
+      border: 1.5px solid var(--verde-claro);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.93rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--texto);
+    }
+    .chip-step:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.07); }
+    .chip-step:disabled { cursor: default; border-color: #86efac; background: #f7fef9; }
+    .step-num {
+      background: var(--verde-uaem);
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 0.6rem;
+      flex-shrink: 0;
+    }
+    .empty-hint { color: #94a3b8; font-size: 0.88rem; }
+
+    /* Completar */
+    .fill-text { font-size: 1rem; line-height: 2.5; background: #f8fafc; border-radius: 12px; padding: 1rem 1.2rem; border: 1px solid #e2e8f0; }
+    .blank-wrap { white-space: nowrap; }
+    .blank-n { font-size: 0.68rem; font-weight: 700; color: var(--oro-uaem); margin-right: 2px; }
+    input.blank {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border: none;
+      border-bottom: 2.5px solid var(--verde-claro);
+      border-radius: 6px 6px 0 0;
+      background: #fff;
+      font-size: 0.97rem;
+      font-weight: 600;
+      color: var(--verde-uaem);
+      text-align: center;
+    }
+    input.blank:focus { box-shadow: none; background: var(--oro-suave); }
+    input.blank.ok { border-bottom-color: var(--exito); background: var(--exito-bg); color: var(--exito); }
+    input.blank.bad { border-bottom-color: var(--error); background: var(--error-bg); color: var(--error); }
+
+    /* Clasificar */
+    .cl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; padding: 0.75rem 0.9rem; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-bottom: 0.6rem; transition: all 0.2s; }
+    .cl-row.ok { border-color: #86efac; background: #f7fef9; }
+    .cl-row.bad { border-color: #fca5a5; background: #fffafa; }
+    .cl-text { flex: 1 1 280px; font-size: 0.94rem; }
+    .seg { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .seg button {
+      border: 1.5px solid var(--borde); background: #fff; border-radius: 8px;
+      padding: 0.4rem 0.7rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--texto-sec); transition: all 0.15s;
+    }
+    .seg button:hover:not(:disabled) { border-color: var(--verde-claro); }
+    .seg button.on { background: var(--verde-uaem); border-color: var(--verde-uaem); color: #fff; }
+    .seg button:disabled { cursor: default; }
+
+    /* Redacción */
+    .scenario { background: var(--oro-suave); border: 1px solid #e7dcc3; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.8rem; font-size: 0.94rem; }
+    .char-count { font-size: 0.8rem; color: var(--texto-sec); text-align: right; margin-top: 0.3rem; }
+    .checklist-title { font-weight: 700; font-size: 0.88rem; margin: 0.6rem 0 0.4rem; }
+    .checklist { list-style: none; display: grid; grid-template-columns: 1fr; gap: 0.3rem; font-size: 0.88rem; }
+    @media (min-width: 600px) { .checklist { grid-template-columns: 1fr 1fr; } }
+    .checklist li { padding: 0.35rem 0.6rem; border-radius: 8px; background: #f1f5f9; color: var(--texto-sec); }
+    .checklist li.ok { background: var(--exito-bg); color: var(--exito); }
+    .checklist li.bad { background: var(--error-bg); color: var(--error); }
+
+    /* Emociones sugeridas */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; }
+    .chips button { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 0.25rem 0.7rem; font-size: 0.8rem; cursor: pointer; }
+    .chips button:hover { background: var(--oro-suave); border-color: var(--oro-uaem); }
+
+    /* Carga de Evidencias Fotográficas */
+    .upload-grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem; margin: 1rem 0; }
+    @media (min-width: 650px) { .upload-grid { grid-template-columns: 1fr 1fr; } }
+    .upload-box {
+      border: 2px dashed var(--verde-claro);
+      border-radius: 12px;
+      padding: 1.1rem;
+      text-align: center;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.2s;
+    }
+    .upload-box.has-img { border-style: solid; background: #f7fef9; }
+    .upload-box h4 { color: var(--verde-uaem); font-size: 0.98rem; margin-bottom: 0.35rem; }
+    .upload-box p { font-size: 0.84rem; color: var(--texto-sec); margin-bottom: 0.8rem; }
+    .preview-img {
+      max-width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin: 0.6rem auto;
+      border: 1px solid var(--borde);
+      display: none;
+      background: #fff;
+    }
+    .file-label {
+      display: inline-block;
+      background: var(--verde-uaem);
+      color: white;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .file-label:hover { background: var(--verde-claro); }
+    input[type="file"] { display: none; }
+
+    /* Feedback y Botones */
+    .feedback {
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      font-size: 0.94rem;
+      display: none;
+    }
+    .feedback.ok { background: var(--exito-bg); color: var(--exito); border: 1px solid #86efac; display: block; }
+    .feedback.err { background: var(--error-bg); color: var(--error); border: 1px solid #fca5a5; display: block; }
+    .feedback.warn { background: var(--aviso-bg); color: var(--aviso); border: 1px solid #fcd34d; display: block; }
+    .feedback p { margin-top: 0.35rem; }
+    .fb-title { font-weight: 700; }
+    .fb-actions { margin-top: 0.9rem; }
+    .hint-box { margin-top: 0.7rem; background: #fff; color: var(--aviso); border: 1px dashed #f59e0b; padding: 0.6rem 0.8rem; border-radius: 8px; }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.6rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .actions .right { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    button.btn {
+      padding: 0.8rem 1.4rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--verde-uaem); color: white; }
+    .btn-primary:hover { background: var(--verde-claro); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: var(--texto); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-gold { background: var(--oro-uaem); color: white; font-size: 1.05rem; padding: 0.95rem 1.8rem; }
+    .btn-gold:hover { background: #856f3d; }
+    button:focus-visible { outline: 3px solid rgba(156,132,76,0.6); outline-offset: 2px; }
+
+    /* Bienvenida */
+    .intro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 1rem 0 1.4rem; }
+    .intro-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.7rem; font-size: 0.84rem; }
+    .intro-item b { display: block; color: var(--verde-uaem); font-size: 0.9rem; }
+
+    /* Resumen de resultados */
+    .results { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin: 1rem 0 1.4rem; }
+    .results table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .results th { background: var(--verde-uaem); color: #fff; text-align: left; padding: 0.6rem 0.8rem; font-weight: 600; }
+    .results td { padding: 0.55rem 0.8rem; border-top: 1px solid #e2e8f0; }
+    .results tr:nth-child(even) td { background: #f8fafc; }
+    .results tfoot td { font-weight: 700; background: var(--oro-suave) !important; }
+    .stars { color: var(--oro-uaem); letter-spacing: 2px; }
+
+    /* Vista previa constancia */
+    .cert-preview-wrap {
+      text-align: center;
+      margin-top: 1.2rem;
+    }
+    #certCanvas {
+      max-width: 100%;
+      height: auto;
+      border: 2px solid var(--oro-uaem);
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: var(--texto-sec);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Misión Equilibrio · Taller Socioemocional</h1>
+    <p>Plantel "Dr. Ángel Ma. Garibay Kintana" (Prepa 5) · Orientación Educativa</p>
+  </div>
+  <div class="hud">
+    <span id="hudProgress">Inicio</span>
+    <span class="sep">|</span>
+    <span id="hudPoints">⭐ 0 pts</span>
+    <span class="sep">|</span>
+    <span id="hudTimer">⏱ 00:00</span>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main id="appContainer"></main>
+
+<footer>
+  Departamento de Orientación Educativa · Universidad Autónoma del Estado de México
+</footer>
+
+<script>
+  // ================================================================
+  // ESTADO GLOBAL
+  // ================================================================
+  const state = {
+    step: 0,            // 0 = registro, 1-6 = estaciones, 7 = constancia
+    sub: 0,             // reto dentro de la estación
+    studentName: '',
+    studentGroup: '',
+    studentShift: 'Matutino',
+    startTime: null,
+    elapsedSeconds: 0,
+    timerInterval: null,
+    evidenceImg1: null, // HTMLImageElement (Actividad artística/mandala)
+    evidenceImg2: null, // HTMLImageElement (Foto realizando ejercicio / cuaderno)
+    evidenceSrc1: null, // dataURL para volver a mostrar la vista previa
+    evidenceSrc2: null,
+    reflectionText: '',
+    results: {},        // { 'estacion-reto': { attempts, pts } }
+    points: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  const TYPE_LABEL = {
+    order: '🧩 Ordenar secuencia',
+    fill: '✍️ Completar texto',
+    quiz: '☑️ Selección de opciones',
+    dilemma: '⚖️ Dilema · Selección',
+    classify: '🗂️ Clasificar',
+    compose: '💬 Redacción verificada',
+    evidence: '📸 Evidencia física'
+  };
+
+  // ================================================================
+  // CONTENIDO DE LAS 6 ESTACIONES
+  // ================================================================
+  const STATIONS = [
+    // ---------------- ESTACIÓN 1 ----------------
+    {
+      icon: '🧠', short: 'Autoconocimiento',
+      badge: 'Estación 1 de 6 · Autoconocimiento y Regulación Emocional',
+      title: 'Desactivando el bloqueo antes de un examen',
+      theory: 'Cuando sentimos amenaza o estrés intenso (como quedarnos en blanco en un examen), ocurre un <strong>secuestro amigdalino</strong>: la amígdala, parte del cerebro emocional, bloquea el razonamiento de la corteza prefrontal. La técnica <strong>PARAR</strong> permite recuperar el control prefrontal en menos de un minuto. Una respiración con <strong>exhalación más larga</strong> que la inhalación activa el sistema nervioso <strong>parasimpático</strong> (calma), y <strong>ponerle nombre a la emoción</strong> ayuda a disminuir su intensidad.',
+      challenges: [
+        {
+          type: 'order',
+          title: 'Arma la técnica PARAR',
+          prompt: 'Haz clic en los pasos en el orden lógico correcto para desactivar el bloqueo antes de un examen.',
+          items: [
+            'PARAR: Detener lo que estás haciendo y hacer una pausa consciente de 5 segundos.',
+            'RESPIRAR: Realizar 3 respiraciones profundas (inhalar en 4s, sostener 4s, exhalar en 6s) para bajar la activación física.',
+            'OBSERVAR: Identificar qué emoción sientes ("tengo miedo a reprobar") sin juzgarte ni catastrofizar.',
+            'ACTUAR: Elegir una acción útil (leer con calma la primera pregunta del examen y comenzar por lo que sí sabes).'
+          ],
+          distractors: [
+            'REPRIMIR: Obligarte a no sentir nada y fingir que todo está bien para no distraerte.',
+            'ANTICIPAR: Imaginar con detalle todo lo que pasará si repruebas, para estar preparado.'
+          ],
+          hint: 'Primero se detiene la acción y se baja la activación del cuerpo; después se observa la emoción y al final se actúa. Reprimir o imaginar lo peor aumenta el estrés.',
+          success: 'Regular la respuesta fisiológica primero permite que tu corteza prefrontal vuelva a pensar con claridad.'
+        },
+        {
+          type: 'fill',
+          title: '¿Qué pasa en tu cerebro?',
+          prompt: 'Escribe la palabra correcta en cada espacio. No importan mayúsculas ni acentos, pero sí la ortografía.',
+          text: 'Ante una amenaza se activa la [[0]], estructura del cerebro emocional, y produce un "secuestro": la corteza [[1]], encargada de planear y razonar, pierde temporalmente el control. En la respiración 4-4-6, la [[2]] dura más que la inhalación, lo que activa el sistema nervioso [[3]], responsable de la calma. Ponerle nombre a lo que sientes ("siento ansiedad") ayuda a [[4]] la intensidad de la emoción.',
+          blanks: [
+            { a: ['amígdala'] },
+            { a: ['prefrontal'] },
+            { a: ['exhalación', 'espiración'] },
+            { a: ['parasimpático'] },
+            { a: ['reducir', 'disminuir', 'bajar', 'regular', 'controlar'] }
+          ],
+          success: 'Comprender lo que sucede en tu cuerpo es el primer paso para regularlo.'
+        },
+        {
+          type: 'quiz',
+          title: 'Detecta y regula',
+          prompt: 'Responde todas las preguntas. Atención: algunas tienen más de una respuesta correcta.',
+          questions: [
+            {
+              q: '¿Cuáles son señales FÍSICAS de que tu cuerpo está en modo estrés?',
+              multi: true,
+              options: [
+                { t: 'Ritmo cardiaco acelerado', ok: true },
+                { t: 'Manos sudorosas o frías', ok: true },
+                { t: 'Respiración lenta y profunda' },
+                { t: 'Tensión en hombros o mandíbula', ok: true },
+                { t: 'Sensación de pesadez agradable y relajación' }
+              ],
+              explain: 'Corazón acelerado, sudoración y tensión muscular son respuestas del sistema nervioso simpático ante una amenaza.'
+            },
+            {
+              q: 'Llevas 2 horas estudiando, ya no retienes nada y sientes frustración. ¿Qué estrategia de regulación es más adecuada?',
+              options: [
+                { t: 'Seguir 2 horas más sin parar; el cansancio se quita con fuerza de voluntad.' },
+                { t: 'Hacer una pausa activa de 10 minutos (moverte, tomar agua, respirar) y retomar con una meta pequeña.', ok: true },
+                { t: 'Dejar todo para la madrugada antes del examen.' },
+                { t: 'Revisar redes sociales una hora para distraerte.' }
+              ],
+              explain: 'Las pausas activas breves recuperan la atención; las distracciones largas y el desvelo la empeoran.'
+            },
+            {
+              q: '¿Cuál de estas afirmaciones sobre las emociones es CORRECTA?',
+              options: [
+                { t: 'Existen emociones buenas y malas; las malas deben eliminarse.' },
+                { t: 'Todas las emociones cumplen una función; lo importante es cómo las expresamos y regulamos.', ok: true },
+                { t: 'Regular una emoción significa dejar de sentirla.' },
+                { t: 'Las emociones no influyen en el aprendizaje.' }
+              ],
+              explain: 'Regular no es reprimir: es reconocer la emoción y elegir cómo responder.'
+            }
+          ],
+          success: 'Reconocer las señales del cuerpo te permite intervenir antes de que el estrés te bloquee.'
+        }
+      ]
+    },
+
+    // ---------------- ESTACIÓN 2 ----------------
+    {
+      icon: '🤝', short: 'Empatía',
+      badge: 'Estación 2 de 6 · Conciencia Social y Empatía',
+      title: 'Acompañar sin invalidar emociones',
+      theory: 'La <strong>empatía</strong> no consiste en minimizar el problema ajeno ("no pasa nada", "échale ganas") ni en resolverle la vida al otro, sino en <strong>validar su emoción</strong> y ofrecer presencia segura. Se describen tres tipos de empatía: <strong>cognitiva</strong> (entender lo que el otro piensa), <strong>emocional o afectiva</strong> (sentir con el otro) y <strong>preocupación empática</strong> (sentirse movido a ayudar). La <strong>escucha activa</strong> implica no interrumpir, mantener contacto visual y <strong>parafrasear</strong> lo que entendimos.',
+      challenges: [
+        {
+          type: 'dilemma',
+          title: 'Tu compañero necesita apoyo',
+          prompt: 'Lee el caso y elige la respuesta más empática.',
+          questions: [{
+            q: 'Caso: Tu compañero de banca llega al salón visiblemente afectado y te cuenta que acaba de tener una discusión muy fuerte en su casa. ¿Cuál es la respuesta más empática?',
+            options: [
+              { t: '"Ay, ni te preocupes por eso, todos nos peleamos con nuestros papás; mejor concéntrate en la clase para que no te regañen."', fb: 'Esta respuesta invalida lo que siente tu compañero y minimiza su malestar emocional.' },
+              { t: '"Entiendo que te sientas mal ahorita, suena pesado lo que pasó. Si quieres, en el receso platicamos o te acompaño a Orientación Educativa para que te sientas más tranquilo."', ok: true, fb: '¡Correcto! Validas su emoción sin juzgar, respetas su ritmo y le ofreces apoyo concreto.' },
+              { t: '"Seguro tú tuviste la culpa por contestarles mal; pide perdón hoy y ya se arregla todo."', fb: 'Juzgar o culpar cierra la comunicación y aumenta la angustia de quien pide apoyo.' },
+              { t: '"Uy, te entiendo perfecto; a mí me pasó algo peor la semana pasada, deja te cuento..."', fb: 'Aunque busca conectar, desplaza la atención hacia ti y deja a tu compañero sin espacio para expresarse.' }
+            ]
+          }],
+          success: 'La empatía se demuestra con presencia y validación, no con consejos rápidos.'
+        },
+        {
+          type: 'classify',
+          title: '¿Valida o invalida?',
+          prompt: 'Clasifica cada frase según si VALIDA o INVALIDA la emoción de la otra persona.',
+          categories: ['Valida', 'Invalida'],
+          items: [
+            { t: '"No llores, no es para tanto."', c: 'Invalida' },
+            { t: '"Tiene sentido que te sientas así después de lo que pasó."', c: 'Valida' },
+            { t: '"Échale ganas, hay gente que está peor que tú."', c: 'Invalida' },
+            { t: '"¿Quieres que solo te escuche o prefieres que busquemos opciones juntos?"', c: 'Valida' },
+            { t: '"Ya supéralo, eso pasó hace mucho."', c: 'Invalida' },
+            { t: '"Se nota que esto te importa mucho. Aquí estoy."', c: 'Valida' },
+            { t: '"Mejor piensa en positivo y ya."', c: 'Invalida' },
+            { t: '"Debe ser muy difícil para ti; gracias por contármelo."', c: 'Valida' }
+          ],
+          hint: 'Las frases que minimizan, comparan, apuran o imponen "pensar positivo" invalidan. Las que reconocen la emoción y ofrecen presencia validan.',
+          success: 'Distinguir estas frases te ayuda a convertirte en una persona de confianza para los demás.'
+        },
+        {
+          type: 'fill',
+          title: 'Los componentes de la empatía',
+          prompt: 'Completa el texto. Se acepta una pequeña falta de ortografía, pero te indicaremos la forma correcta.',
+          text: 'La empatía [[0]] nos permite comprender lo que la otra persona piensa; la empatía [[1]] nos permite sentir con ella; y la preocupación [[2]] nos impulsa a actuar para ayudar. Al practicar la escucha [[3]] no interrumpimos, mantenemos contacto visual y [[4]] con nuestras palabras lo que entendimos.',
+          blanks: [
+            { a: ['cognitiva', 'cognitivo', 'mental'] },
+            { a: ['emocional', 'afectiva', 'afectivo'] },
+            { a: ['empática', 'empático', 'compasiva'] },
+            { a: ['activa', 'empática'] },
+            { a: ['parafraseamos', 'reformulamos', 'resumimos', 'repetimos'] }
+          ],
+          success: 'Conocer los componentes de la empatía te ayuda a practicarla de forma intencional.'
+        },
+        {
+          type: 'compose',
+          title: 'Escribe tu respuesta empática',
+          prompt: 'Tu mensaje se verificará automáticamente. Observa la lista de requisitos mientras escribes.',
+          scenario: 'Retomando el caso del Reto 1: tu compañero de banca llega afectado por una discusión fuerte en su casa. Escribe exactamente lo que le dirías, con tus propias palabras.',
+          placeholder: 'Ej. "Me imagino que..."',
+          minWords: 15,
+          rules: [
+            { label: 'Validas su emoción (entiendo, tiene sentido, me imagino, debe ser...)', any: ['entiendo', 'comprendo', 'tiene sentido', 'es normal', 'es valido', 'debe ser', 'me imagino', 'se nota', 'que dificil', 'que pesado', 'que feo', 'lamento', 'siento mucho', 'te ves', 'veo que'] },
+            { label: 'Ofreces apoyo o presencia (aquí estoy, si quieres, te acompaño...)', any: ['aqui estoy', 'estoy contigo', 'estoy para ti', 'si quieres', 'puedo', 'te acompano', 'cuenta conmigo', 'platicamos', 'hablamos', 'te escucho', 'orientacion', 'necesitas algo', 'en que te ayudo', 'como te ayudo'] }
+          ],
+          forbidden: ['no es para tanto', 'echale ganas', 'no llores', 'ya supera', 'superalo', 'exageras', 'tu culpa', 'hay gente peor', 'no pasa nada', 'ni te preocupes', 'piensa positivo', 'no te preocupes'],
+          success: 'Tu mensaje valida, acompaña y respeta el ritmo de tu compañero.'
+        }
+      ]
+    },
+
+    // ---------------- ESTACIÓN 3 ----------------
+    {
+      icon: '💬', short: 'Asertividad',
+      badge: 'Estación 3 de 6 · Comunicación Asertiva',
+      title: 'Transforma un reclamo en una petición asertiva',
+      theory: 'Existen tres estilos de comunicación: <strong>pasivo</strong> (callo lo que necesito), <strong>agresivo</strong> (impongo sin respetar) y <strong>asertivo</strong> (expreso con firmeza y respeto). La <strong>Comunicación No Violenta (CNV)</strong> evita ataques personales ("eres un irresponsable") y estructura el mensaje en 4 bloques: <strong>1) Hecho objetivo, 2) Emoción propia, 3) Necesidad y 4) Petición concreta</strong>. En lugar de juzgar, describimos <strong>hechos observables</strong>.',
+      challenges: [
+        {
+          type: 'order',
+          title: 'Construye el mensaje asertivo',
+          prompt: 'Las frases ya no traen etiqueta: identifica qué bloque de la CNV es cada una y acomódalas en orden para construir un mensaje hacia tu compañero de equipo.',
+          items: [
+            '"Cuando llegamos al día de entrega y falta tu parte de la exposición..."',
+            '"...me siento estresado y preocupado por la calificación del equipo..."',
+            '"...porque necesito que todos cumplamos con los tiempos acordados..."',
+            '"...¿puedes enviarme tus diapositivas hoy antes de las 7:00 pm para integrarlas?"'
+          ],
+          distractors: [
+            '"...porque siempre eres igual de irresponsable con todo..."',
+            '"...y si no lo mandas, le digo a la maestra que no hiciste nada."'
+          ],
+          hint: 'Empieza por lo que pasó (sin juicios), luego cómo te sientes, después qué necesitas y al final pide algo concreto. Las etiquetas ("irresponsable") y las amenazas no forman parte de la CNV.',
+          success: 'Este orden expresa firmeza y respeto, aumentando la probabilidad de que tu compañero colabore.'
+        },
+        {
+          type: 'classify',
+          title: 'Identifica el estilo de comunicación',
+          prompt: 'Clasifica cada frase según el estilo de comunicación que representa.',
+          categories: ['Pasivo', 'Agresivo', 'Asertivo'],
+          items: [
+            { t: '"Está bien, no importa, yo hago tu parte otra vez..." (aunque estás muy molesto)', c: 'Pasivo' },
+            { t: '"¡Eres un flojo! Siempre nos haces lo mismo."', c: 'Agresivo' },
+            { t: '"Me molesta que no avisaras; te pido que la próxima vez me escribas antes."', c: 'Asertivo' },
+            { t: '"Como quieras... da igual lo que yo piense."', c: 'Pasivo' },
+            { t: '"O lo haces como yo digo o te sales del equipo."', c: 'Agresivo' },
+            { t: '"No me siento cómodo prestando mi tarea, pero puedo explicarte el tema."', c: 'Asertivo' },
+            { t: '"Perdón por molestar, sé que no es importante, pero... bueno, nada."', c: 'Pasivo' },
+            { t: '"Entiendo tu punto; yo lo veo distinto. Propongo que votemos."', c: 'Asertivo' }
+          ],
+          hint: 'Pasivo: se calla o se descalifica a sí mismo. Agresivo: insulta, etiqueta o amenaza. Asertivo: expresa lo que siente o piensa y propone algo, con respeto.',
+          success: 'Reconocer los estilos te permite elegir conscientemente cómo comunicarte.'
+        },
+        {
+          type: 'fill',
+          title: 'Estilos y elementos de la CNV',
+          prompt: 'Completa el texto escribiendo la palabra correcta en cada espacio.',
+          text: 'En la comunicación [[0]] la persona calla sus necesidades para evitar conflictos; en la comunicación [[1]] impone su punto de vista sin respetar a los demás; y en la comunicación [[2]] expresa lo que piensa y siente con firmeza y respeto. Según la Comunicación No Violenta, en lugar de juzgar describimos [[3]] observables, y en lugar de exigir hacemos una [[4]] concreta.',
+          blanks: [
+            { a: ['pasiva', 'pasivo', 'sumisa'] },
+            { a: ['agresiva', 'agresivo'] },
+            { a: ['asertiva', 'asertivo'] },
+            { a: ['hechos', 'conductas', 'acciones', 'situaciones'] },
+            { a: ['petición', 'solicitud'] }
+          ],
+          success: 'Dominas el vocabulario clave de la comunicación asertiva.'
+        },
+        {
+          type: 'compose',
+          title: 'Redacta tu propio mensaje CNV',
+          prompt: 'Tu mensaje se verificará automáticamente: debe contener los 4 bloques de la CNV y ninguna etiqueta o amenaza.',
+          scenario: 'Un compañero de equipo llegó 30 minutos tarde a las dos últimas reuniones y el equipo tuvo que empezar sin él. Escríbele un mensaje asertivo usando los 4 bloques de la CNV.',
+          placeholder: 'Ej. "Cuando..."',
+          minWords: 20,
+          rules: [
+            { label: 'Hecho objetivo (cuando..., en las últimas reuniones...)', any: ['cuando', 'las ultimas', 'las dos ultimas', 'en la reunion', 'en las reuniones', 'llegaste', 'hoy', 'ayer', 'el lunes', 'el martes', 'el miercoles', 'el jueves', 'el viernes', 'la semana pasada'] },
+            { label: 'Emoción propia (me siento, me preocupa, me frustra...)', any: ['siento', 'senti', 'me preocupa', 'me molesta', 'me frustra', 'me incomoda', 'me estresa', 'me enoja', 'me afecta', 'me pone', 'me desespera', 'estoy preocupad', 'estoy molest', 'estoy estresad'] },
+            { label: 'Necesidad (necesito, porque es importante...)', any: ['necesito', 'necesitamos', 'me importa', 'es importante', 'porque'] },
+            { label: 'Petición concreta (¿puedes...?, te pido..., te propongo...)', any: ['puedes', 'podrias', 'te pido', 'te propongo', 'me gustaria que', 'quisiera que', 'podemos', 'te parece', 'seria posible'] }
+          ],
+          forbidden: ['eres un', 'eres una', 'irresponsable', 'flojo', 'floja', 'siempre llegas', 'nunca', 'tonto', 'tonta', 'inutil', 'idiota', 'te saco', 'te vamos a sacar', 'le digo a la maestra', 'le digo al profe'],
+          success: 'Construiste un mensaje firme, respetuoso y orientado a la solución.'
+        }
+      ]
+    },
+
+    // ---------------- ESTACIÓN 4 ----------------
+    {
+      icon: '⚖️', short: 'Decisiones',
+      badge: 'Estación 4 de 6 · Toma Responsable de Decisiones',
+      title: 'Presión de grupo y honestidad académica',
+      theory: 'Tomar decisiones responsables implica evaluar las <strong>consecuencias éticas, académicas y relacionales a mediano plazo</strong>, más allá de la aprobación inmediata del grupo. Un buen proceso de decisión tiene <strong>cinco pasos</strong> que van desde entender el problema hasta aprender del resultado. Para sostener un "no" ante la presión puedes usar técnicas asertivas como el <strong>disco rayado</strong>.',
+      challenges: [
+        {
+          type: 'dilemma',
+          title: '"Si eres mi amigo, pásamela"',
+          prompt: 'Lee el caso y elige la decisión más responsable.',
+          questions: [{
+            q: 'Caso: Un amigo cercano te pide que le pases las respuestas de una actividad evaluable por WhatsApp porque no quiso hacerla y te dice: "Si eres mi amigo, pásamela". ¿Qué decides hacer?',
+            options: [
+              { t: 'Se la pasas completa para evitar que se enoje contigo, aunque ambos se arriesguen a anulación por plagio.', fb: 'Ceder ante la presión compromete tu integridad académica y no ayuda a que tu amigo desarrolle responsabilidad.' },
+              { t: 'Lo dejas en visto y lo bloqueas durante toda la semana para no tener que darle explicaciones.', fb: 'La evitación pasiva daña la relación sin aclarar tus límites de manera madura.' },
+              { t: 'Le dices con firmeza y respeto: "Te aprecio mucho, pero no puedo pasarte mis respuestas porque nos perjudica a los dos; si quieres te explico rápido cómo se resuelve."', ok: true, fb: '¡Excelente decisión! Mantienes tus valores, pones un límite claro y ofreces ayuda genuina sin caer en complicidad.' },
+              { t: 'Se la pasas, pero le pides que cambie algunas palabras para que el profesor no lo note.', fb: 'Disfrazar las respuestas sigue siendo deshonestidad académica y los compromete a ambos igual.' }
+            ]
+          }],
+          success: 'Poner límites con respeto protege tu integridad y también la amistad.'
+        },
+        {
+          type: 'order',
+          title: 'Los 5 pasos para decidir',
+          prompt: 'Ordena los pasos de una toma de decisiones responsable. Esta vez son 5 pasos correctos.',
+          items: [
+            'Identificar con claridad el problema o la decisión que debo tomar.',
+            'Generar varias alternativas posibles (no solo "sí" o "no").',
+            'Evaluar las consecuencias de cada alternativa a corto y largo plazo, para mí y para otros.',
+            'Elegir la alternativa más congruente con mis valores y ponerla en práctica.',
+            'Revisar el resultado y aprender de la experiencia.'
+          ],
+          distractors: [
+            'Preguntar al grupo qué opina la mayoría y hacer lo que diga.',
+            'Decidir lo más rápido posible para dejar de sentir presión.'
+          ],
+          hint: 'No puedes evaluar alternativas que aún no generaste, ni elegir sin evaluar. Lo último siempre es aprender del resultado.',
+          success: 'Seguir un proceso te protege de decisiones impulsivas o tomadas por presión.'
+        },
+        {
+          type: 'quiz',
+          title: 'Reconoce la presión de grupo',
+          prompt: 'Responde todas las preguntas. Lee con atención: algunas tienen varias respuestas correctas.',
+          questions: [
+            {
+              q: '¿Cuáles son ejemplos de PRESIÓN DE GRUPO?',
+              multi: true,
+              options: [
+                { t: '"Si no vienes a la fiesta, ya no eres de los nuestros."', ok: true },
+                { t: '"Todos ya lo probaron, no seas aburrido."', ok: true },
+                { t: '"¿Quieres venir? Si no puedes, no pasa nada."' },
+                { t: 'Sentir que debes vestirte igual que tu grupo para no quedar fuera.', ok: true },
+                { t: '"Te recomiendo estudiar con tiempo para el examen."' }
+              ],
+              explain: 'La presión de grupo puede ser directa (frases) o indirecta (sentir que debes parecerte al grupo para ser aceptado).'
+            },
+            {
+              q: 'La técnica asertiva del "disco rayado" consiste en:',
+              options: [
+                { t: 'Repetir con calma y firmeza tu negativa, sin entrar en discusiones ni dar explicaciones excesivas.', ok: true },
+                { t: 'Subir el tono de voz hasta que la otra persona deje de insistir.' },
+                { t: 'Cambiar de opinión para evitar el conflicto.' },
+                { t: 'Ignorar a la persona hasta que se canse.' }
+              ],
+              explain: 'Ejemplo: "Gracias, pero no." … "Entiendo, pero no." Mantienes tu postura sin agredir.'
+            },
+            {
+              q: '¿Cuál es la MEJOR pregunta para evaluar una opción antes de decidir?',
+              options: [
+                { t: '¿Qué opinarán mis amigos de mí?' },
+                { t: '¿Qué consecuencias tendrá esta decisión para mí y para otros, hoy y en el futuro?', ok: true },
+                { t: '¿Cuál es la opción más rápida?' },
+                { t: '¿Qué opción me dará más "likes"?' }
+              ],
+              explain: 'Una decisión responsable considera el impacto en ti y en los demás, a corto y largo plazo.'
+            }
+          ],
+          success: 'Identificar la presión es clave para no actuar en automático.'
+        }
+      ]
+    },
+
+    // ---------------- ESTACIÓN 5 ----------------
+    {
+      icon: '🧩', short: 'Conflictos',
+      badge: 'Estación 5 de 6 · Manejo Colaborativo de Conflictos',
+      title: 'Ruta Ganar-Ganar en el trabajo colaborativo',
+      theory: 'Un conflicto no es una pelea, sino una diferencia de <strong>intereses</strong> o ideas. Existen cinco estilos para enfrentarlo: <strong>competir</strong> (yo gano, tú pierdes), <strong>evitar</strong> (nadie aborda el problema), <strong>ceder</strong> (renuncio a lo mío para complacer), <strong>transigir</strong> (ambos ceden una parte) y <strong>colaborar</strong> (ganar-ganar). Abordarlo mediante <strong>colaboración</strong> sigue una secuencia estructurada de negociación.',
+      challenges: [
+        {
+          type: 'order',
+          title: 'La ruta Ganar-Ganar',
+          prompt: 'Ordena las etapas para resolver un desacuerdo fuerte sobre el tema de un proyecto grupal.',
+          items: [
+            'Definir el problema sin atacar personas: Aclarar qué punto del proyecto tiene desacuerdo.',
+            'Escucha activa por turnos: Cada integrante explica su propuesta durante 2 minutos sin interrupciones.',
+            'Generar alternativa Ganar-Ganar: Combinar las mejores ideas de ambos en un solo esquema.',
+            'Establecer acuerdos y responsables: Dividir tareas exactas y fijar hora de revisión.'
+          ],
+          distractors: [
+            'Votar de inmediato para que gane la idea de la mayoría y terminar rápido.',
+            'Identificar quién tiene la culpa del desacuerdo para que ceda.'
+          ],
+          hint: 'Antes de proponer soluciones hay que entender el problema y escuchar a todos. Buscar culpables o votar sin escuchar no es colaborar.',
+          success: '¡Misión cumplida! Estructurar el diálogo transforma la tensión en acuerdos claros.'
+        },
+        {
+          type: 'classify',
+          title: 'Estilos de manejo de conflictos',
+          prompt: 'Clasifica cada situación según el estilo de manejo de conflictos que muestra.',
+          categories: ['Competir', 'Evitar', 'Ceder', 'Transigir', 'Colaborar'],
+          items: [
+            { t: 'Andrea impone su tema sin escuchar: "Se hace como yo digo porque saco mejores calificaciones."', c: 'Competir' },
+            { t: 'Luis no dice nada y deja de ir a las reuniones para no discutir.', c: 'Evitar' },
+            { t: 'Sofía renuncia a su idea, aunque era buena, para que el equipo no se enoje con ella.', c: 'Ceder' },
+            { t: 'Mateo y Ana acuerdan: la mitad de la exposición con la idea de él y la otra mitad con la de ella.', c: 'Transigir' },
+            { t: 'El equipo escucha ambas propuestas y crea una nueva que integra lo mejor de las dos.', c: 'Colaborar' },
+            { t: 'Diego cambia de tema cada vez que alguien menciona el problema.', c: 'Evitar' },
+            { t: 'Valeria amenaza con no poner su nombre en el trabajo si no eligen su tema.', c: 'Competir' }
+          ],
+          hint: 'Transigir = cada quien cede una parte (se reparte). Colaborar = se crea algo nuevo que satisface a todos. Ceder = solo una persona renuncia.',
+          success: 'Reconocer el estilo que usas te permite cambiarlo cuando no funciona.'
+        },
+        {
+          type: 'fill',
+          title: 'Completa la teoría del conflicto',
+          prompt: 'Escribe la palabra correcta en cada espacio.',
+          text: 'Un conflicto es una diferencia de [[0]], necesidades o ideas, no necesariamente una pelea. En el estilo de [[1]] una parte gana y la otra pierde; en el estilo de [[2]] ambas partes ceden algo; y en el estilo de [[3]] ambas partes ganan porque se busca una solución que satisfaga a todos. Para que un acuerdo funcione hay que definir tareas, fechas y [[4]].',
+          blanks: [
+            { a: ['intereses', 'opiniones', 'objetivos', 'metas', 'valores'] },
+            { a: ['competir', 'competencia', 'competitivo'] },
+            { a: ['transigir', 'negociar', 'negociación', 'compromiso', 'transacción'] },
+            { a: ['colaborar', 'colaboración', 'colaborativo', 'ganar ganar'] },
+            { a: ['responsables', 'responsable', 'encargados', 'roles'] }
+          ],
+          success: 'Dominas los conceptos clave para negociar de forma colaborativa.'
+        }
+      ]
+    },
+
+    // ---------------- ESTACIÓN 6 ----------------
+    {
+      icon: '🎨', short: 'Bitácora',
+      badge: 'Estación 6 de 6 · Bitácora Creativa (Evidencia Física)',
+      title: 'Ejercicio Práctico en Papel y Registro Fotográfico',
+      theory: 'La <strong>atención plena</strong> entrena tu mente para estar aquí y ahora: observar sensaciones, pensamientos y emociones con curiosidad y amabilidad, sin etiquetarlos como buenos o malos. Las actividades creativas a mano (dibujar, colorear, escribir) son una excelente puerta de entrada.',
+      challenges: [
+        {
+          type: 'quiz',
+          title: 'Antes de dibujar: ¿qué es la atención plena?',
+          prompt: 'Responde para desbloquear la actividad práctica.',
+          questions: [
+            {
+              q: 'La atención plena (mindfulness) consiste en:',
+              options: [
+                { t: 'Dejar la mente en blanco y no pensar en nada.' },
+                { t: 'Poner atención intencionalmente al momento presente, sin juzgar lo que aparece.', ok: true },
+                { t: 'Pensar en positivo todo el tiempo.' },
+                { t: 'Planear el futuro con detalle para evitar errores.' }
+              ],
+              explain: 'No se trata de "no pensar", sino de darte cuenta de lo que pasa en ti, aquí y ahora.'
+            },
+            {
+              q: '¿Qué actividades pueden practicarse con atención plena?',
+              multi: true,
+              options: [
+                { t: 'Colorear un mandala observando trazos y colores.', ok: true },
+                { t: 'Comer notando sabores y texturas.', ok: true },
+                { t: 'Ver videos mientras haces tarea y chateas.' },
+                { t: 'Caminar sintiendo cada paso y tu respiración.', ok: true },
+                { t: 'Revisar el celular cada 2 minutos.' }
+              ],
+              explain: 'Cualquier actividad hecha con atención completa en una sola cosa puede ser práctica de atención plena.'
+            },
+            {
+              q: 'Durante el ejercicio te distraes pensando en la tarea. ¿Qué indica la atención plena?',
+              options: [
+                { t: 'Regañarte por no concentrarte.' },
+                { t: 'Notar la distracción con amabilidad y regresar la atención a la actividad.', ok: true },
+                { t: 'Abandonar el ejercicio porque "no sirve para ti".' },
+                { t: 'Forzarte a no pensar.' }
+              ],
+              explain: 'Distraerse es normal; la práctica está en darte cuenta y volver.'
+            }
+          ],
+          success: 'Ahora sí, toma tu hoja y prepárate para el ejercicio práctico.'
+        },
+        { type: 'evidence', title: 'Ejercicio en papel y registro fotográfico' }
+      ]
+    }
+  ];
+
+  // Palabras para verificar que la reflexión mencione una emoción (raíces sin acentos)
+  const EMOTION_STEMS = ['calm', 'tranquil', 'paz', 'relaj', 'ansi', 'estres', 'nervio', 'preocup', 'miedo', 'temor', 'alegr', 'feliz', 'content', 'satisf', 'trist', 'enoj', 'molest', 'frustr', 'ira', 'rabia', 'coraje', 'orgull', 'gratitud', 'agradec', 'esperanz', 'confianz', 'insegur', 'cansad', 'cansancio', 'agot', 'motiv', 'entusias', 'seren', 'alivi', 'angust', 'culp', 'verguenz', 'sorpr', 'amor', 'carin', 'ilusion', 'animo', 'desanim', 'aburr', 'confus', 'inquiet', 'emocionad', 'nostalg', 'soledad', 'solo', 'sola', 'paciencia', 'impacien', 'bienestar', 'gusto', 'placer', 'disfrut', 'equilibr'];
+  const EMOTION_CHIPS = ['calma', 'tranquilidad', 'alegría', 'ansiedad', 'estrés', 'tristeza', 'enojo', 'frustración', 'gratitud', 'orgullo', 'alivio', 'cansancio'];
+
+  // ================================================================
+  // UTILIDADES
+  // ================================================================
+  function shuffle(array) {
+    const a = [...array];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Normaliza: minúsculas, sin acentos, sin signos, espacios simples
+  function norm(s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+    }
+    return d[m][n];
+  }
+
+  // Compara la respuesta escrita con las aceptadas. Tolera 1 error en palabras de 6+ letras.
+  function matchAnswer(value, answers) {
+    const v = norm(value);
+    for (const a of answers) if (norm(a) === v) return { ok: true, typo: false };
+    if (v.length >= 6) {
+      for (const a of answers) if (levenshtein(v, norm(a)) <= 1) return { ok: true, typo: true, correct: a };
+    }
+    return { ok: false };
+  }
+
+  function wordCount(s) { return s.trim().split(/\s+/).filter(Boolean).length; }
+
+  function startTimer() {
+    if (state.timerInterval) return;
+    state.startTime = Date.now();
+    state.timerInterval = setInterval(() => {
+      state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+      const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+      $('hudTimer').textContent = `⏱ ${mins}:${secs}`;
+    }, 1000);
+  }
+
+  function formatTime(totalSec) {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${mins} min ${secs} seg`;
+  }
+
+  const TOTAL_CHALLENGES = STATIONS.reduce((n, s) => n + s.challenges.length, 0);
+
+  function updateHUD() {
+    let pct = 0;
+    if (state.step >= 7) pct = 100;
+    else if (state.step > 0) {
+      let done = 0;
+      for (let i = 0; i < state.step - 1; i++) done += STATIONS[i].challenges.length;
+      done += state.sub;
+      pct = Math.round((done / TOTAL_CHALLENGES) * 100);
+    }
+    $('progressBar').style.width = `${pct}%`;
+    if (state.step === 0) $('hudProgress').textContent = 'Registro';
+    else if (state.step <= 6) $('hudProgress').textContent = `Estación ${state.step} de 6`;
+    else $('hudProgress').textContent = 'Taller Completado';
+    $('hudPoints').textContent = `⭐ ${state.points} pts`;
+  }
+
+  function recordResult(key, attempts) {
+    if (state.results[key]) return;
+    const pts = Math.max(25, 100 - 25 * (attempts - 1));
+    state.results[key] = { attempts, pts };
+    state.points += pts;
+    updateHUD();
+  }
+
+  function stationMap() {
+    const parts = STATIONS.map((s, i) => {
+      const n = i + 1;
+      const cls = n < state.step ? 'done' : n === state.step ? 'current' : '';
+      return `<div class="node ${cls}" title="Estación ${n}: ${s.short}"><div class="dot">${n < state.step ? '✓' : s.icon}</div><div class="node-label">${s.short}</div></div>`;
+    });
+    return `<nav class="station-map" aria-label="Mapa de estaciones">${parts.map((p, i) => i === 0 ? p : `<div class="link ${i < state.step ? 'done' : ''}"></div>${p}`).join('')}</nav>`;
+  }
+
+  // ================================================================
+  // RENDER PRINCIPAL
+  // ================================================================
+  function render() {
+    updateHUD();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const container = $('appContainer');
+
+    if (state.step === 0) {
+      container.innerHTML = `
+        <div class="fade-in">
+        <span class="badge-station">Registro de Participante</span>
+        <h2>Bienvenido al Taller Interactivo de Habilidades Socioemocionales</h2>
+        <div class="theory-box">
+          <strong>¿En qué consiste este taller?</strong><br>
+          Recorrerás <strong>6 estaciones prácticas</strong> donde analizarás situaciones reales de la vida preparatoriana, tomarás decisiones, completarás textos, redactarás mensajes que serán verificados y realizarás un <strong>ejercicio creativo en papel</strong>.<br><br>
+          Al finalizar, descargarás tu <strong>Constancia Oficial con tus Evidencias Fotográficas adjuntas</strong>.
+        </div>
+        <div class="intro-grid">
+          <div class="intro-item"><b>🧩 Ordenar</b>Secuencias con pasos trampa.</div>
+          <div class="intro-item"><b>✍️ Completar</b>Escribe la palabra exacta.</div>
+          <div class="intro-item"><b>☑️ Seleccionar</b>Una o varias respuestas.</div>
+          <div class="intro-item"><b>💬 Redactar</b>Tu mensaje se verifica.</div>
+          <div class="intro-item"><b>⭐ Puntos</b>100 pts por reto a la primera.</div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="inpName">Nombre completo del alumno (como aparecerá en tu constancia):</label>
+            <input type="text" id="inpName" maxlength="45" placeholder="Ej. María Fernanda López García" value="${esc(state.studentName)}" />
+            <div class="field-help">Nombre(s) y apellidos, solo letras.</div>
+            <div class="field-err" id="errName"></div>
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div>
+            <label for="inpGroup">Grupo:</label>
+            <input type="text" id="inpGroup" maxlength="3" inputmode="numeric" placeholder="Ej. 304 / 102 / 501" value="${esc(state.studentGroup)}" />
+            <div class="field-help">3 dígitos: semestre (1 a 6) + número de grupo.</div>
+            <div class="field-err" id="errGroup"></div>
+          </div>
+          <div>
+            <label for="inpShift">Turno:</label>
+            <select id="inpShift">
+              <option value="Matutino" ${state.studentShift === 'Matutino' ? 'selected' : ''}>Matutino</option>
+              <option value="Vespertino" ${state.studentShift === 'Vespertino' ? 'selected' : ''}>Vespertino</option>
+            </select>
+          </div>
+        </div>
+        <div id="fb0" class="feedback"></div>
+        <div class="actions">
+          <span></span>
+          <button class="btn btn-primary" onclick="submitRegistration()">Comenzar Taller &rarr;</button>
+        </div>
+        </div>
+      `;
+      ['inpName', 'inpGroup'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitRegistration(); }));
+    } else if (state.step >= 1 && state.step <= 6) {
+      renderStation();
+    } else if (state.step === 7) {
+      clearInterval(state.timerInterval);
+      container.innerHTML = `
+        ${stationMap()}
+        <div class="fade-in">
+        <span class="badge-station">Acreditación Finalizada</span>
+        <h2>🎉 ¡Felicidades, ${esc(state.studentName)}!</h2>
+        <div class="theory-box">
+          Has completado las <strong>6 estaciones del Taller Interactivo de Habilidades Socioemocionales</strong>.<br>
+          A continuación se muestra tu <strong>Constancia Oficial con tus Evidencias Fotográficas integradas</strong>. Descárgala y entrégala a tu orientador(a) o súbela a tu plataforma escolar.
+        </div>
+
+        ${resultsHTML()}
+
+        <div style="text-align: center; margin: 1.2rem 0;">
+          <button class="btn btn-gold" onclick="downloadCertificate()">⬇️ Descargar Constancia con Evidencias (JPG)</button>
+        </div>
+
+        <div class="cert-preview-wrap">
+          <canvas id="certCanvas" width="1200" height="1750"></canvas>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="prevStep()">&larr; Editar Evidencias</button>
+          <button class="btn btn-primary" onclick="location.reload()">Nuevo Participante</button>
+        </div>
+        </div>
+      `;
+      setTimeout(drawCertificate, 100);
+    }
+  }
+
+  function resultsHTML() {
+    let totalPts = 0, totalMax = 0, totalAtt = 0, totalRetos = 0;
+    const rows = STATIONS.map((s, i) => {
+      let pts = 0, max = 0, att = 0, retos = 0;
+      s.challenges.forEach((c, ci) => {
+        if (c.type === 'evidence') return;
+        max += 100; retos++;
+        const r = state.results[`${i + 1}-${ci}`];
+        if (r) { pts += r.pts; att += r.attempts; }
+      });
+      totalPts += pts; totalMax += max; totalAtt += att; totalRetos += retos;
+      const ratio = max ? pts / max : 0;
+      const stars = ratio >= 0.9 ? '★★★' : ratio >= 0.7 ? '★★☆' : '★☆☆';
+      return `<tr><td>${s.icon} ${s.short}</td><td>${retos}</td><td>${att}</td><td>${pts} / ${max}</td><td class="stars">${stars}</td></tr>`;
+    }).join('');
+    const pct = totalMax ? Math.round(totalPts / totalMax * 100) : 0;
+    return `
+      <div class="challenge-title">📊 Resumen de tu desempeño</div>
+      <div class="results"><table>
+        <thead><tr><th>Estación</th><th>Retos</th><th>Intentos</th><th>Puntos</th><th>Nivel</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td>Total</td><td>${totalRetos}</td><td>${totalAtt}</td><td>${totalPts} / ${totalMax}</td><td>${pct}%</td></tr></tfoot>
+      </table></div>`;
+  }
+
+  // ================================================================
+  // REGISTRO (con verificación de datos)
+  // ================================================================
+  function submitRegistration() {
+    const nameEl = $('inpName'), groupEl = $('inpGroup');
+    const name = nameEl.value.trim().replace(/\s+/g, ' ');
+    const group = groupEl.value.trim();
+    const shift = $('inpShift').value;
+    let valid = true;
+
+    const words = name.split(' ').filter(w => w.replace(/[.\-']/g, '').length >= 2);
+    let nameErr = '';
+    if (!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ.' \-]+$/.test(name)) nameErr = 'Usa solo letras (sin números ni símbolos).';
+    else if (words.length < 2) nameErr = 'Escribe al menos tu nombre y un apellido.';
+    else if (/(.)\1{2,}/i.test(name)) nameErr = 'Revisa tu nombre: tiene letras repetidas.';
+    $('errName').textContent = nameErr;
+    nameEl.classList.toggle('invalid', !!nameErr);
+    if (nameErr) valid = false;
+
+    let groupErr = '';
+    if (!/^[1-6]\d{2}$/.test(group)) groupErr = 'El grupo debe tener 3 dígitos y comenzar con el semestre (1 a 6). Ej. 304.';
+    $('errGroup').textContent = groupErr;
+    groupEl.classList.toggle('invalid', !!groupErr);
+    if (groupErr) valid = false;
+
+    const fb = $('fb0');
+    if (!valid) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Por favor corrige los datos marcados para generar correctamente tu constancia.';
+      return;
+    }
+    state.studentName = name;
+    state.studentGroup = group.toUpperCase();
+    state.studentShift = shift;
+    startTimer();
+    state.step = 1;
+    state.sub = 0;
+    render();
+  }
+
+  // ================================================================
+  // RENDER DE ESTACIÓN Y RETO
+  // ================================================================
+  function renderStation() {
+    const st = STATIONS[state.step - 1];
+    const ch = st.challenges[state.sub];
+    const key = `${state.step}-${state.sub}`;
+    const isLast = state.sub === st.challenges.length - 1;
+    const already = !!state.results[key];
+
+    $('appContainer').innerHTML = `
+      ${stationMap()}
+      <div class="fade-in">
+        <span class="badge-station">${st.badge}</span>
+        <h2>${st.title}</h2>
+        <details class="theory-box" ${state.sub === 0 ? 'open' : ''}>
+          <summary>📘 Concepto clave de la estación</summary>
+          <div class="theory-body">${st.theory}</div>
+        </details>
+
+        <div class="challenge-card">
+          <div class="chal-head">
+            <div class="chal-dots">${st.challenges.map((c, i) => `<span class="cdot ${i < state.sub ? 'done' : i === state.sub ? 'current' : ''}"></span>`).join('')}</div>
+            <span class="type-pill">${TYPE_LABEL[ch.type]}</span>
+            <span class="chal-count">Reto ${state.sub + 1} de ${st.challenges.length}</span>
+            ${already ? '<span class="done-tag">✔ Acreditado</span>' : ''}
+            ${ch.type !== 'evidence' ? '<span class="attempts">Intentos: <b id="attemptCount">0</b></span>' : ''}
+          </div>
+          <h3 class="challenge-title">${ch.title}</h3>
+          ${ch.prompt ? `<p class="instr">${ch.prompt}</p>` : ''}
+          <div id="chBody"></div>
+          <div id="fb" class="feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-secondary" onclick="prevStep()">&larr; Anterior</button>
+          <div class="right">
+            ${already && ch.type !== 'evidence' ? '<button class="btn btn-secondary" onclick="nextStep()">Ir al siguiente &rarr;</button>' : ''}
+            ${ch.type === 'evidence'
+              ? '<button class="btn btn-primary" onclick="validateStation6()">Generar Constancia con Evidencias &rarr;</button>'
+              : '<button class="btn btn-primary" id="btnVerify">Verificar respuesta</button>'}
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (ch.type === 'evidence') { mountEvidence(); return; }
+
+    const fb = $('fb');
+    let attempts = 0;
+    let solved = false;
+
+    function show(kind, html) {
+      fb.className = 'feedback ' + kind;
+      fb.innerHTML = html;
+      if (kind === 'err') { fb.classList.remove('shake'); void fb.offsetWidth; fb.classList.add('shake'); }
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    const ui = {
+      clearFb() { if (!solved) { fb.className = 'feedback'; fb.innerHTML = ''; } },
+      verify() { doVerify(); }
+    };
+
+    const mounters = { order: mountOrder, fill: mountFill, quiz: mountQuiz, dilemma: mountQuiz, classify: mountClassify, compose: mountCompose };
+    const api = mounters[ch.type](ch, $('chBody'), ui);
+
+    function doVerify() {
+      if (solved) return;
+      const r = api.check();
+      if (r.incomplete) { show('warn', '⚠️ ' + r.msg); return; }
+      attempts++;
+      $('attemptCount').textContent = attempts;
+      if (r.ok) {
+        solved = true;
+        if (api.lock) api.lock();
+        recordResult(key, attempts);
+        const pts = state.results[key].pts;
+        const nextLabel = isLast ? 'Continuar a la siguiente estación &rarr;' : 'Siguiente reto &rarr;';
+        show('ok', `
+          <div class="fb-title">✅ ¡Correcto! ${attempts === 1 ? 'Lo lograste a la primera.' : `Lo lograste en ${attempts} intentos.`} ${already ? '' : `(+${pts} pts)`}</div>
+          ${r.msg ? `<p>${r.msg}</p>` : ''}
+          ${ch.success ? `<p>${ch.success}</p>` : ''}
+          <div class="fb-actions"><button class="btn btn-primary" onclick="nextStep()">${nextLabel}</button></div>`);
+        $('btnVerify').style.display = 'none';
+      } else {
+        let html = `<div class="fb-title">❌ Aún no es correcto.</div><p>${r.msg}</p>`;
+        if (attempts >= 2 && ch.hint) html += `<div class="hint-box">💡 <strong>Pista:</strong> ${ch.hint}</div>`;
+        show('err', html);
+      }
+    }
+
+    $('btnVerify').onclick = doVerify;
+  }
+
+  // ---------- Reto: ORDENAR (con pasos trampa) ----------
+  function mountOrder(ch, body, ui) {
+    const need = ch.items.length;
+    const all = shuffle([
+      ...ch.items.map((t, i) => ({ text: t, order: i + 1 })),
+      ...(ch.distractors || []).map(t => ({ text: t, order: 0 }))
+    ]);
+    let pool = all.slice();
+    let target = [];
+    let locked = false;
+
+    body.innerHTML = `
+      ${ch.distractors ? `<div class="warn-note">⚠️ Entre las opciones hay <strong>${ch.distractors.length} pasos trampa</strong> que no pertenecen a la secuencia. Solo debes acomodar <strong>${need} pasos</strong>.</div>` : ''}
+      <label>Opciones disponibles (haz clic para agregar en orden):</label>
+      <div class="sort-pool" id="poolList"></div>
+      <label>Tu secuencia ordenada (haz clic en un paso para quitarlo):</label>
+      <div class="sort-target" id="targetList"></div>`;
+
+    function refresh() {
+      const poolEl = $('poolList'), targetEl = $('targetList');
+      poolEl.innerHTML = pool.length === 0 ? '<span class="empty-hint">Todos los elementos seleccionados.</span>' : '';
+      targetEl.innerHTML = target.length === 0 ? `<span class="empty-hint">Selecciona los pasos de arriba en orden del 1 al ${need}...</span>` : '';
+
+      pool.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-step';
+        b.disabled = locked;
+        b.innerHTML = `<span>${item.text}</span><strong style="color:var(--verde-claro);">+</strong>`;
+        b.onclick = () => { target.push(item); pool.splice(idx, 1); ui.clearFb(); refresh(); };
+        poolEl.appendChild(b);
+      });
+
+      target.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip-step';
+        b.disabled = locked;
+        b.innerHTML = `<div style="display:flex;align-items:center;"><span class="step-num">${idx + 1}</span><span>${item.text}</span></div>${locked ? '<span>✅</span>' : '<span style="color:#b91c1c;font-size:0.85rem;">Quitar</span>'}`;
+        b.onclick = () => { pool.push(item); target.splice(idx, 1); ui.clearFb(); refresh(); };
+        targetEl.appendChild(b);
+      });
+    }
+    refresh();
+
+    return {
+      check() {
+        if (target.length < need) return { incomplete: true, msg: `Tu secuencia debe tener exactamente ${need} pasos (llevas ${target.length}).` };
+        if (target.length > need) return { incomplete: true, msg: `Tu secuencia tiene ${target.length} pasos, pero solo se necesitan ${need}. Retira los que no correspondan.` };
+        const traps = target.filter(o => o.order === 0).length;
+        if (traps) return { ok: false, msg: `Incluiste ${traps === 1 ? 'un paso trampa' : traps + ' pasos trampa'} que no forma${traps === 1 ? '' : 'n'} parte de esta secuencia. Identifícalo${traps === 1 ? '' : 's'}, retíralo${traps === 1 ? '' : 's'} y vuelve a intentar.` };
+        const okPos = target.filter((o, i) => o.order === i + 1).length;
+        if (okPos === need) return { ok: true };
+        return { ok: false, msg: `Elegiste los pasos correctos, pero solo ${okPos} de ${need} están en la posición correcta. Revisa qué debe ocurrir primero.` };
+      },
+      lock() { locked = true; pool = []; refresh(); $('poolList').style.display = 'none'; }
+    };
+  }
+
+  // ---------- Reto: COMPLETAR (respuesta escrita verificada) ----------
+  function mountFill(ch, body, ui) {
+    const html = ch.text.replace(/\[\[(\d+)\]\]/g, (m, i) => {
+      const b = ch.blanks[i];
+      const w = Math.max(9, Math.max(...b.a.map(x => x.length)) + 2);
+      return `<span class="blank-wrap"><sup class="blank-n">${+i + 1}</sup><input type="text" class="blank" data-i="${i}" style="width:${w}ch" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Espacio ${+i + 1}"></span>`;
+    });
+    body.innerHTML = `<div class="fill-text">${html}</div>`;
+    const inputs = [...body.querySelectorAll('input.blank')];
+    let tries = 0;
+
+    inputs.forEach((inp, k) => {
+      inp.addEventListener('input', () => { inp.classList.remove('ok', 'bad'); ui.clearFb(); });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const next = inputs.slice(k + 1).find(x => !x.value.trim());
+          if (next) next.focus(); else ui.verify();
+        }
+      });
+    });
+
+    return {
+      check() {
+        if (inputs.some(i => !i.value.trim())) return { incomplete: true, msg: 'Completa todos los espacios antes de verificar.' };
+        tries++;
+        const bad = [], notes = [];
+        inputs.forEach(inp => {
+          const n = +inp.dataset.i + 1;
+          const b = ch.blanks[inp.dataset.i];
+          const r = matchAnswer(inp.value, b.a);
+          if (r.ok) {
+            inp.classList.add('ok'); inp.classList.remove('bad');
+            if (r.typo) notes.push(`espacio ${n} se escribe <strong>«${r.correct}»</strong>`);
+          } else {
+            inp.classList.add('bad'); inp.classList.remove('ok');
+            bad.push(n);
+          }
+        });
+        if (bad.length) {
+          let msg = `${bad.length} de ${inputs.length} respuestas no son correctas (espacio${bad.length > 1 ? 's' : ''} ${bad.join(', ')}, marcados en rojo).`;
+          if (tries >= 2) {
+            msg += '<div class="hint-box">💡 <strong>Pista:</strong> ' + bad.map(n => {
+              const w = ch.blanks[n - 1].a[0];
+              return `el espacio ${n} empieza con «${w[0].toUpperCase()}» y tiene ${w.replace(/\s/g, '').length} letras`;
+            }).join('; ') + '.</div>';
+          }
+          return { ok: false, msg };
+        }
+        return { ok: true, msg: notes.length ? '✍️ Cuida la ortografía: ' + notes.join('; ') + '.' : '' };
+      },
+      lock() { inputs.forEach(i => { i.disabled = true; }); }
+    };
+  }
+
+  // ---------- Reto: SELECCIÓN (única o múltiple) / DILEMA ----------
+  function mountQuiz(ch, body, ui) {
+    const qs = ch.questions;
+    const sel = qs.map(() => new Set());
+
+    body.innerHTML = qs.map((q, qi) => {
+      const order = shuffle(q.options.map((_, i) => i));
+      const kind = q.multi ? 'multi' : 'single';
+      return `
+        <div class="q-card" id="q${qi}">
+          <div class="q-text">${qs.length > 1 ? `<span class="q-num">${qi + 1}</span>` : ''}<span>${q.q}</span></div>
+          <div class="q-tag ${q.multi ? '' : 'single'}" ${qs.length > 1 ? '' : 'style="margin-left:0"'}>${q.multi ? 'Selección múltiple · marca TODAS las correctas' : 'Una sola respuesta'}</div>
+          <div class="options-list" role="${q.multi ? 'group' : 'radiogroup'}">
+            ${order.map(oi => `<button type="button" class="option-card ${kind}" data-q="${qi}" data-o="${oi}" role="${q.multi ? 'checkbox' : 'radio'}" aria-checked="false"><span class="mark"></span><span>${q.options[oi].t}</span></button>`).join('')}
+          </div>
+          ${q.explain ? `<div class="q-explain" id="qx${qi}">💡 ${q.explain}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    body.querySelectorAll('.option-card').forEach(btn => {
+      btn.onclick = () => {
+        const qi = +btn.dataset.q, oi = +btn.dataset.o;
+        if (qs[qi].multi) {
+          sel[qi].has(oi) ? sel[qi].delete(oi) : sel[qi].add(oi);
+        } else {
+          sel[qi].clear(); sel[qi].add(oi);
+        }
+        body.querySelectorAll(`.option-card[data-q="${qi}"]`).forEach(b => {
+          const on = sel[qi].has(+b.dataset.o);
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-checked', on);
+        });
+        $('q' + qi).classList.remove('ok', 'bad');
+        ui.clearFb();
+      };
+    });
+
+    return {
+      check() {
+        if (sel.some(s => s.size === 0)) return { incomplete: true, msg: qs.length > 1 ? 'Responde todas las preguntas antes de verificar.' : 'Selecciona una de las alternativas para analizar su impacto.' };
+        let wrong = 0, multiWrong = false, fbMsg = '';
+        qs.forEach((q, qi) => {
+          const correct = q.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0);
+          const right = correct.length === sel[qi].size && correct.every(i => sel[qi].has(i));
+          if (qs.length > 1) $('q' + qi).classList.toggle('ok', right);
+          $('q' + qi).classList.toggle('bad', !right);
+          if (!right) { wrong++; if (q.multi) multiWrong = true; }
+          if (qs.length === 1) {
+            const chosen = q.options[[...sel[qi]][0]];
+            if (chosen.fb) fbMsg = chosen.fb;
+          }
+        });
+        if (wrong === 0) {
+          qs.forEach((q, qi) => { const x = $('qx' + qi); if (x) x.classList.add('show'); });
+          return { ok: true, msg: qs.length === 1 ? fbMsg : '' };
+        }
+        if (qs.length === 1) return { ok: false, msg: (fbMsg || 'Esa no es la mejor opción.') + ' Elige otra alternativa.' };
+        let msg = `${wrong} de ${qs.length} preguntas tienen errores (marcadas en rojo).`;
+        if (multiWrong) msg += ' Recuerda: en las de selección múltiple debes marcar TODAS las correctas y ninguna incorrecta.';
+        return { ok: false, msg };
+      },
+      lock() { body.querySelectorAll('.option-card').forEach(b => b.disabled = true); }
+    };
+  }
+
+  // ---------- Reto: CLASIFICAR ----------
+  function mountClassify(ch, body, ui) {
+    const items = shuffle(ch.items);
+    const answers = items.map(() => null);
+
+    body.innerHTML = items.map((it, i) => `
+      <div class="cl-row" id="cl${i}">
+        <div class="cl-text">${it.t}</div>
+        <div class="seg" role="radiogroup">${ch.categories.map(c => `<button type="button" data-i="${i}" data-c="${c}" role="radio" aria-checked="false">${c}</button>`).join('')}</div>
+      </div>`).join('');
+
+    body.querySelectorAll('.seg button').forEach(b => {
+      b.onclick = () => {
+        const i = +b.dataset.i;
+        answers[i] = b.dataset.c;
+        b.parentElement.querySelectorAll('button').forEach(x => {
+          const on = x === b;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-checked', on);
+        });
+        $('cl' + i).classList.remove('ok', 'bad');
+        ui.clearFb();
+      };
+    });
+
+    return {
+      check() {
+        const missing = answers.filter(a => a === null).length;
+        if (missing) return { incomplete: true, msg: `Te falta clasificar ${missing} ${missing === 1 ? 'frase' : 'frases'}.` };
+        let okCount = 0;
+        items.forEach((it, i) => {
+          const right = answers[i] === it.c;
+          if (right) okCount++;
+          $('cl' + i).classList.toggle('bad', !right);
+          $('cl' + i).classList.remove('ok');
+        });
+        if (okCount === items.length) {
+          items.forEach((_, i) => $('cl' + i).classList.add('ok'));
+          return { ok: true };
+        }
+        return { ok: false, msg: `Tienes ${okCount} de ${items.length} correctas. Revisa las marcadas en rojo.` };
+      },
+      lock() { body.querySelectorAll('.seg button').forEach(b => b.disabled = true); }
+    };
+  }
+
+  // ---------- Reto: REDACCIÓN VERIFICADA ----------
+  function mountCompose(ch, body, ui) {
+    body.innerHTML = `
+      <div class="scenario">📌 ${ch.scenario}</div>
+      <label for="composeTxt">Tu mensaje:</label>
+      <textarea id="composeTxt" rows="5" maxlength="600" placeholder="${esc(ch.placeholder || 'Escribe tu mensaje aquí...')}"></textarea>
+      <div class="char-count"><span id="wc">0</span> palabras · mínimo ${ch.minWords}</div>
+      <div class="checklist-title">Tu mensaje debe cumplir:</div>
+      <ul class="checklist" id="chk"></ul>`;
+    const ta = $('composeTxt');
+
+    function evaluate() {
+      const t = ' ' + norm(ta.value) + ' ';
+      const words = wordCount(ta.value);
+      const rules = ch.rules.map(r => ({ label: r.label, ok: r.any.some(s => t.includes(' ' + norm(s))) }));
+      const bad = (ch.forbidden || []).filter(f => t.includes(' ' + norm(f)));
+      return { words, rules, bad };
+    }
+
+    function paint() {
+      const e = evaluate();
+      $('wc').textContent = e.words;
+      $('chk').innerHTML = [
+        ...e.rules.map(r => `<li class="${r.ok ? 'ok' : ''}">${r.ok ? '✅' : '⬜'} ${r.label}</li>`),
+        `<li class="${e.words >= ch.minWords ? 'ok' : ''}">${e.words >= ch.minWords ? '✅' : '⬜'} Al menos ${ch.minWords} palabras</li>`,
+        `<li class="${e.bad.length ? 'bad' : 'ok'}">${e.bad.length ? '⛔' : '✅'} Sin frases que juzgan, etiquetan, amenazan o minimizan</li>`
+      ].join('');
+    }
+
+    ta.addEventListener('input', () => { paint(); ui.clearFb(); });
+    paint();
+
+    return {
+      check() {
+        const e = evaluate();
+        if (e.words < ch.minWords) return { incomplete: true, msg: `Tu mensaje es muy breve: escribe al menos ${ch.minWords} palabras (llevas ${e.words}).` };
+        if (/(.)\1{4,}/.test(ta.value)) return { incomplete: true, msg: 'Tu mensaje contiene letras repetidas sin sentido. Escribe un mensaje real.' };
+        const missing = e.rules.filter(r => !r.ok).map(r => r.label.split(' (')[0]);
+        let msg = '';
+        if (missing.length) msg += `A tu mensaje le falta: <strong>${missing.join(', ')}</strong>. `;
+        if (e.bad.length) msg += `Evita expresiones como <strong>«${e.bad.join('», «')}»</strong>: juzgan, etiquetan, amenazan o minimizan.`;
+        if (msg) return { ok: false, msg };
+        return { ok: true };
+      },
+      lock() { ta.readOnly = true; }
+    };
+  }
+
+  // ---------- Reto: EVIDENCIA FÍSICA (Estación 6) ----------
+  function mountEvidence() {
+    $('chBody').innerHTML = `
+      <div class="theory-box">
+        <strong>Actividad de Atención Plena y Expresión Emocional (5-8 minutos):</strong><br>
+        Toma una hoja blanca o tu cuaderno y realiza <strong>uno</strong> de los siguientes ejercicios a mano:<br>
+        • <strong>Opción A (Mandala de Regulación):</strong> Dibuja un mandala libre y coloréalo usando 3 colores que representen cómo te sientes hoy y la calma que deseas construir.<br>
+        • <strong>Opción B (Mapa Corporal Emocional):</strong> Dibuja una silueta humana sencilla, señala dónde sientes el estrés escolar y escribe alrededor 3 estrategias saludables para liberarlo.
+      </div>
+
+      <div class="challenge-title">📸 Adjunta tus evidencias fotográficas para la constancia:</div>
+      <div class="upload-grid">
+        <div class="upload-box ${state.evidenceSrc1 ? 'has-img' : ''}" id="box1">
+          <div>
+            <h4>1. Fotografía de tu Dibujo / Mandala *</h4>
+            <p>Obligatoria. Toma foto clara de tu ejercicio terminado en la hoja o cuaderno.</p>
+          </div>
+          <img id="prev1" class="preview-img" alt="Vista previa dibujo" />
+          <div>
+            <label for="file1" class="file-label" id="lbl1">📷 ${state.evidenceSrc1 ? 'Cambiar Foto 1' : 'Subir o Tomar Foto 1'}</label>
+            <input type="file" id="file1" accept="image/*" onchange="handleImageUpload(event, 1)" />
+          </div>
+        </div>
+
+        <div class="upload-box ${state.evidenceSrc2 ? 'has-img' : ''}" id="box2">
+          <div>
+            <h4>2. Fotografía Realizando el Ejercicio (Opcional)</h4>
+            <p>Puedes adjuntar una foto tuya elaborando la actividad o de tu espacio de trabajo.</p>
+          </div>
+          <img id="prev2" class="preview-img" alt="Vista previa actividad" />
+          <div>
+            <label for="file2" class="file-label" id="lbl2">📷 ${state.evidenceSrc2 ? 'Cambiar Foto 2' : 'Subir o Tomar Foto 2'}</label>
+            <input type="file" id="file2" accept="image/*" onchange="handleImageUpload(event, 2)" />
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <label for="inpReflection">Reflexión breve (¿Qué emoción identificaste o qué descubriste al hacer este ejercicio?):</label>
+        <div class="chips" aria-label="Emociones sugeridas">${EMOTION_CHIPS.map(e => `<button type="button" onclick="insertEmotion('${e}')">${e}</button>`).join('')}</div>
+        <textarea id="inpReflection" rows="3" maxlength="300" placeholder="Escribe en 1 o 2 oraciones tu reflexión personal, mencionando al menos una emoción...">${esc(state.reflectionText)}</textarea>
+        <div class="char-count"><span id="reflWords">0</span> palabras (mínimo 10) · <span id="reflChars">0</span>/300 caracteres</div>
+      </div>`;
+
+    [1, 2].forEach(n => {
+      const src = state['evidenceSrc' + n];
+      if (src) { const p = $('prev' + n); p.src = src; p.style.display = 'block'; }
+    });
+
+    const ta = $('inpReflection');
+    const upd = () => {
+      state.reflectionText = ta.value;
+      $('reflWords').textContent = wordCount(ta.value);
+      $('reflChars').textContent = ta.value.length;
+      ta.classList.remove('invalid');
+    };
+    ta.addEventListener('input', upd);
+    upd();
+  }
+
+  function insertEmotion(word) {
+    const ta = $('inpReflection');
+    if (!ta) return;
+    const sep = ta.value && !/\s$/.test(ta.value) ? ' ' : '';
+    if ((ta.value + sep + word).length > 300) return;
+    ta.value = ta.value + sep + word;
+    ta.dispatchEvent(new Event('input'));
+    ta.focus();
+  }
+
+  // Manejo de carga de fotografías
+  function handleImageUpload(event, slot) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      const fb = $('fb');
+      fb.className = 'feedback err';
+      fb.textContent = 'El archivo seleccionado no es una imagen. Sube una fotografía (JPG o PNG).';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        if (slot === 1) {
+          state.evidenceImg1 = img;
+          state.evidenceSrc1 = e.target.result;
+        } else {
+          state.evidenceImg2 = img;
+          state.evidenceSrc2 = e.target.result;
+        }
+        const prev = $('prev' + slot);
+        prev.src = e.target.result;
+        prev.style.display = 'block';
+        $('box' + slot).classList.add('has-img');
+        $('lbl' + slot).textContent = `📷 Cambiar Foto ${slot}`;
+        $('fb').className = 'feedback';
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function validateStation6() {
+    const ta = $('inpReflection');
+    const refl = ta.value.trim().replace(/\s+/g, ' ');
+    const fb = $('fb');
+    const fail = (msg) => { fb.className = 'feedback err'; fb.textContent = msg; fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+
+    if (!state.evidenceImg1) {
+      return fail('Por favor sube o toma la fotografía de tu dibujo o mandala (Evidencia 1) para incluirla en tu constancia.');
+    }
+    const words = refl.split(' ').filter(Boolean);
+    if (words.length < 10) {
+      ta.classList.add('invalid');
+      return fail(`Tu reflexión debe tener al menos 10 palabras (llevas ${words.length}).`);
+    }
+    const normWords = norm(refl).split(' ');
+    const noVowel = normWords.filter(w => w.length > 2 && !/[aeiou]/.test(w)).length;
+    if (/(.)\1{3,}/.test(refl) || noVowel / normWords.length > 0.25) {
+      ta.classList.add('invalid');
+      return fail('Tu texto no parece una reflexión válida. Escribe oraciones reales sobre lo que sentiste o descubriste.');
+    }
+    const t = ' ' + norm(refl);
+    if (!EMOTION_STEMS.some(s => t.includes(' ' + s))) {
+      ta.classList.add('invalid');
+      return fail('Menciona al menos una emoción que identificaste (por ejemplo: calma, ansiedad, alegría, frustración...). Puedes usar los botones de emociones sugeridas.');
+    }
+    state.reflectionText = refl;
+    state.step = 7;
+    render();
+  }
+
+  // ================================================================
+  // NAVEGACIÓN
+  // ================================================================
+  function nextStep() {
+    if (state.step >= 1 && state.step <= 6 && state.sub < STATIONS[state.step - 1].challenges.length - 1) {
+      state.sub++;
+    } else {
+      state.step++;
+      state.sub = 0;
+    }
+    render();
+  }
+
+  function prevStep() {
+    if (state.step === 7) {
+      state.step = 6;
+      state.sub = STATIONS[5].challenges.length - 1;
+    } else if (state.step >= 1 && state.sub > 0) {
+      state.sub--;
+    } else if (state.step > 1) {
+      state.step--;
+      state.sub = STATIONS[state.step - 1].challenges.length - 1;
+    } else if (state.step === 1) {
+      state.step = 0;
+      state.sub = 0;
+    } else {
+      return;
+    }
+    render();
+  }
+
+  // ================================================================
+  // CONSTANCIA (SIN CAMBIOS RESPECTO A LA VERSIÓN ORIGINAL)
+  // ================================================================
+
+  // Función auxiliar para ajustar texto en Canvas
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let currentY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, currentY);
+        line = words[n] + ' ';
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY;
+  }
+
+  // Dibujar imagen manteniendo proporción dentro de un marco
+  function drawImageContained(ctx, img, boxX, boxY, boxW, boxH) {
+    const ratio = Math.min(boxW / img.width, boxH / img.height);
+    const newW = img.width * ratio;
+    const newH = img.height * ratio;
+    const offsetX = boxX + (boxW - newW) / 2;
+    const offsetY = boxY + (boxH - newH) / 2;
+    ctx.drawImage(img, offsetX, offsetY, newW, newH);
+  }
+
+  // Renderizado de Constancia con Evidencias Fotográficas en Canvas (1200x1750)
+  function drawCertificate() {
+    const canvas = document.getElementById('certCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // Fondo blanco marfil
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Marco exterior institucional Verde UAEM y Oro
+    ctx.strokeStyle = '#1b4d3e';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+
+    ctx.strokeStyle = '#9c844c';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(46, 46, W - 92, H - 92);
+
+    // Franja superior institucional
+    ctx.fillStyle = '#1b4d3e';
+    ctx.fillRect(46, 46, W - 92, 165);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 30px Segoe UI, sans-serif';
+    ctx.fillText('UNIVERSIDAD AUTÓNOMA DEL ESTADO DE MÉXICO', W / 2, 105);
+    ctx.font = '600 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#f5f0e6';
+    ctx.fillText('PLANTEL "DR. ÁNGEL MA. GARIBAY KINTANA" DE LA ESCUELA PREPARATORIA', W / 2, 145);
+    ctx.font = '500 20px Segoe UI, sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('DEPARTAMENTO DE ORIENTACIÓN EDUCATIVA', W / 2, 180);
+
+    // Título Constancia
+    ctx.fillStyle = '#9c844c';
+    ctx.font = 'bold 42px Georgia, serif';
+    ctx.fillText('CONSTANCIA DE PARTICIPACIÓN Y EVIDENCIAS', W / 2, 275);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '22px Segoe UI, sans-serif';
+    ctx.fillText('Se otorga la presente acreditación a:', W / 2, 325);
+
+    // Nombre del alumno
+    ctx.fillStyle = '#1b4d3e';
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillText(state.studentName.toUpperCase(), W / 2, 385);
+
+    // Línea dorada bajo nombre
+    ctx.strokeStyle = '#9c844c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(220, 405);
+    ctx.lineTo(W - 220, 405);
+    ctx.stroke();
+
+    // Datos escolares
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'bold 23px Segoe UI, sans-serif';
+    ctx.fillText(`Grupo: ${state.studentGroup}   |   Turno: ${state.studentShift}   |   Tiempo de ejecución: ${formatTime(state.elapsedSeconds)}`, W / 2, 448);
+
+    // Descripción del taller
+    ctx.fillStyle = '#334155';
+    ctx.font = '21px Segoe UI, sans-serif';
+    wrapText(
+      ctx,
+      'Por haber concluido satisfactoriamente las 6 estaciones del Taller Interactivo "Misión Equilibrio: Fortalecimiento de Habilidades Socioemocionales" (Autoconocimiento y Regulación Emocional, Empatía, Comunicación Asertiva, Toma Responsable de Decisiones, Manejo de Conflictos y Atención Plena Creativa).',
+      W / 2,
+      495,
+      980,
+      30
+    );
+
+    // Sección de Evidencias Adjuntas
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(80, 615, W - 160, 820);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(80, 615, W - 160, 820);
+
+    ctx.fillStyle = '#1b4d3e';
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillText('PORTAFOLIO DE EVIDENCIAS ADJUNTAS DEL TALLER', W / 2, 658);
+
+    // Renderizar 1 o 2 fotografías según lo que haya subido el alumno
+    if (state.evidenceImg1 && state.evidenceImg2) {
+      // Dos fotos lado a lado
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(110, 685, 470, 520);
+      ctx.strokeStyle = '#9c844c';
+      ctx.strokeRect(110, 685, 470, 520);
+      drawImageContained(ctx, state.evidenceImg1, 120, 695, 450, 465);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 17px Segoe UI, sans-serif';
+      ctx.fillText('Evidencia 1: Ejercicio Artístico / Mandala', 345, 1190);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(620, 685, 470, 520);
+      ctx.strokeStyle = '#9c844c';
+      ctx.strokeRect(620, 685, 470, 520);
+      drawImageContained(ctx, state.evidenceImg2, 630, 695, 450, 465);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 17px Segoe UI, sans-serif';
+      ctx.fillText('Evidencia 2: Registro Fotográfico de Actividad', 855, 1190);
+    } else if (state.evidenceImg1) {
+      // Una sola foto grande centrada
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(220, 685, 760, 520);
+      ctx.strokeStyle = '#9c844c';
+      ctx.strokeRect(220, 685, 760, 520);
+      drawImageContained(ctx, state.evidenceImg1, 235, 695, 730, 465);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 18px Segoe UI, sans-serif';
+      ctx.fillText('Evidencia Fotográfica: Ejercicio Creativo de Regulación Emocional', W / 2, 1190);
+    }
+
+    // Caja de reflexión del alumno dentro del bloque de evidencias
+    ctx.fillStyle = '#f5f0e6';
+    ctx.fillRect(110, 1225, W - 220, 180);
+    ctx.strokeStyle = '#9c844c';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(110, 1225, W - 220, 180);
+
+    ctx.fillStyle = '#1b4d3e';
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillText('Reflexión del participante:', W / 2, 1258);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.font = 'italic 20px Georgia, serif';
+    wrapText(ctx, `"${state.reflectionText}"`, W / 2, 1295, 920, 28);
+
+    // Pie de firma y fecha
+    const today = new Date().toLocaleDateString('es-MX', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '19px Segoe UI, sans-serif';
+    ctx.fillText(`Toluca, Estado de México, a ${today}`, W / 2, 1485);
+
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(380, 1595);
+    ctx.lineTo(W - 380, 1595);
+    ctx.stroke();
+
+    ctx.fillStyle = '#1b4d3e';
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillText('Lic. Jessica Hernández Berrios', W / 2, 1628);
+    ctx.fillStyle = '#475569';
+    ctx.font = '18px Segoe UI, sans-serif';
+    ctx.fillText('Jefa del Departamento de Orientación Educativa · Plantel 5 UAEMéx', W / 2, 1656);
+  }
+
+  function downloadCertificate() {
+    const canvas = document.getElementById('certCanvas');
+    const link = document.createElement('a');
+    const cleanName = state.studentName.replace(/\s+/g, '_').toUpperCase();
+    link.download = `Constancia_Evidencias_${state.studentGroup}_${cleanName}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.92);
+    link.click();
+  }
+
+  // Inicializar aplicación
+  render();
+</script>
+</body>
+</html>
